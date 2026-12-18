@@ -29,7 +29,7 @@ Sorteio: https://nerdofertas.com/sorteio/1
 2. Semente
    Rodada 33849612 do drand (quicknet), que saiu em 10/11/2026, 20:10:00, horário de Brasília
    randomness: 8b4f248713a0000ec172ac990d4c2e0b8d1f3e00feb0d332aed73a912a4fa70d
-   OK: 3 de 3 espelhos responderam com esse valor, e ele é o SHA-256 da assinatura.
+   OK: 3 de 3 espelhos concordaram e a assinatura BLS foi verificada contra a chave pública da quicknet.
 
 3. Ordem sorteada
     1º  nº 2088  (comprovante qvlMneekTRFH, 1 chance)
@@ -45,7 +45,9 @@ sozinho, sem nenhum código do Bot.
 |---|---|
 | `--numero 2088` | dizer se o seu número está na lista, com quantas chances, e em que posição ele saiu |
 | `--quantos 10` | mostrar mais posições da ordem (as próximas são os suplentes) |
-| `--rodada`, `--carimbo`, `--resultado` | informar à mão o que a página publica, quando a lista está num arquivo |
+| `--rodada`, `--carimbo`, `--resultado` | informar à mão o que a página publica, quando a lista está num arquivo (obrigatórios para fechar a conferência) |
+| `--encerramento` | data/hora ISO-8601 com fuso do fim das inscrições, para conferir se a rodada segue a regra do regulamento |
+| `--ancora` | arquivo JSON ou URL externa `{ carimbo, registradoEm }` anterior à rodada, para provar anterioridade |
 | `--semente` | informar o `randomness` da rodada e conferir sem rede |
 
 O comando termina com código 0 quando tudo confere, 1 quando algo não confere e 2 quando não deu para conferir
@@ -133,11 +135,15 @@ Do sorteio do PS5, com a lista de `exemplos/sorteio-1/lista.txt`:
 - **Quem está por trás de cada linha.** A lista mostra número, comprovante e chances. Ela não mostra se duas linhas
   são da mesma pessoa, nem se as chances extras dos outros vieram de amigos de verdade. Essa conferência é do
   organizador, que vê os dados de cada inscrição.
-- **A hora em que a lista fechou.** O carimbo é publicado junto com o resultado, não antes de a semente sair. O que
-  cada participante consegue conferir por conta própria é a própria linha: número, comprovante e chances.
-- **A assinatura do drand.** O script confere que o `randomness` é o SHA-256 da assinatura e que os três endereços
-  públicos da rede respondem a mesma coisa. Ele não confere a assinatura contra a chave pública da rede. O
-  [cliente oficial do drand](https://github.com/drand/drand-client) faz essa conferência.
+- **A hora em que a lista fechou (sem `--ancora`).** Quando o carimbo é lido apenas da página do resultado (ou informado
+  junto com o resultado), a checagem prova consistência interna e a ordem sorteada, mas não prova que a lista existia
+  antes de a semente sair. Para provar anterioridade de forma independente, passe `--ancora <arquivo-ou-url>` com um
+  registro externo (origem diferente da página do sorteio) contendo `{ "carimbo": "<sha256>", "registradoEm": "<ISO-8601>" }`
+  anterior ao horário da rodada, e `--encerramento <ISO-8601>` para conferir a rodada contra o fim das inscrições.
+- **Assinatura e quórum do drand.** Ao consultar o drand pela rede, o script exige quórum de pelo menos 2 de 3 espelhos
+  concordantes e verifica criptograficamente a assinatura BLS12-381 (`bls-unchained-g1-rfc9380`) contra a chave pública
+  fixa da rede quicknet, sem depender de pacotes externos. Se você passar `--semente` à mão, essa verificação de rede
+  é pulada.
 
 ## Exemplo incluído e testes
 
